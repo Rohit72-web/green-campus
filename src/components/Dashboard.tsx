@@ -106,8 +106,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Forecast Chart */}
+        {/* Forecast Chart with Date Selector */}
         <div className="lg:col-span-2">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-base font-semibold text-gray-800">Energy Forecast</h3>
+            <div>
+              <label htmlFor="forecast-date" className="mr-2 text-sm text-gray-700">Select Date:</label>
+              <input
+                type="date"
+                id="forecast-date"
+                className="border rounded px-2 py-1 text-sm"
+                value={new Date().toISOString().slice(0, 10)}
+                onChange={() => {}}
+                // TODO: Wire up to filter data by date
+              />
+            </div>
+          </div>
           <ForecastChart data={forecastData} />
         </div>
 

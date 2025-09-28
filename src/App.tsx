@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, BarChart3, Building2 } from 'lucide-react';
+import { Calendar, BarChart3, Building2, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Dashboard } from './components/Dashboard';
 import { SmartScheduler } from './components/SmartScheduler';
 import { WeatherWidget } from './components/WeatherWidget';
+import AlertsSidebar from './components/AlertsSidebar';
 import {
   generateForecastData,
   currentWeather,
@@ -13,7 +14,7 @@ import {
   recommendations
 } from './data/mockData';
 
-type Tab = 'dashboard' | 'scheduler';
+type Tab = 'dashboard' | 'scheduler' | 'alerts';
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
@@ -51,7 +52,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex flex-col">
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -97,13 +98,24 @@ function App() {
               <Calendar className="w-4 h-4" />
               Smart Scheduler
             </button>
+            <button
+              onClick={() => setActiveTab('alerts')}
+              className={`flex items-center gap-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                activeTab === 'alerts'
+                  ? 'border-red-500 text-red-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4" />
+              Alerts
+            </button>
           </div>
         </div>
       </nav>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'dashboard' ? (
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        {activeTab === 'dashboard' && (
           <Dashboard
             forecastData={forecastData}
             batteryStatus={batteryStatus}
@@ -114,12 +126,31 @@ function App() {
             onSetAlerts={handleSetAlerts}
             onShiftLoad={handleShiftLoad}
           />
-        ) : (
+        )}
+        {activeTab === 'scheduler' && (
           <SmartScheduler
             timeSlots={timeSlots}
             campusLoads={campusLoads}
             onLoadAssignment={handleLoadAssignment}
           />
+        )}
+        {activeTab === 'alerts' && (
+          <div className="flex flex-col items-center gap-6">
+            <AlertsSidebar />
+            {/* Additional static alerts for demo */}
+            <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded w-full max-w-xs">
+              <div className="font-semibold text-yellow-700 flex items-center mb-1">
+                <AlertTriangle className="w-4 h-4 mr-2" /> Solar Maintenance Required
+              </div>
+              <div className="text-sm text-gray-700">Scheduled maintenance for solar inverters on 30th Sep, 2:00 PM.</div>
+            </div>
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded w-full max-w-xs">
+              <div className="font-semibold text-blue-700 flex items-center mb-1">
+                <AlertTriangle className="w-4 h-4 mr-2" /> Dust Cleaning Needed
+              </div>
+              <div className="text-sm text-gray-700">High dust detected on solar panels. Please schedule cleaning.</div>
+            </div>
+          </div>
         )}
       </main>
 
